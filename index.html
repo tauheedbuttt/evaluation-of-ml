@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation of ML — Exam Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #0b0b0b;
+  --surface:      #141414;
+  --border:       #222222;
+  --border-hover: #383838;
+  --text:         #ede8df;
+  --muted:        #5a5550;
+  --accent:       #c49a30;
+  --accent-dim:   #1e180a;
+  --correct:      #2d6b3f;
+  --correct-text: #7ec98a;
+  --wrong:        #6b2d2d;
+  --wrong-text:   #c97e7e;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(196,154,48,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(196,154,48,0.03) 0%, transparent 40%);
+  color: var(--text);
+  font-family: 'Lora', Georgia, serif;
+  min-height: 100vh;
+  display: grid;
+  place-items: start center;
+  padding: 3rem 1.5rem;
+}
+
+#app {
+  width: 100%;
+  max-width: 660px;
+}
+
+/* ── Filters ──────────────────────────────── */
+.filter-panel {
+  border: 1px solid var(--border);
+  background: #111216;
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem 1rem;
+  margin-bottom: 1.35rem;
+}
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+.filter-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-right: 0.35rem;
+}
+.filter-group-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.61rem;
+  color: var(--muted);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.mini-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid #232631;
+  color: #8f93a0;
+  background: #151820;
+  border-radius: 999px;
+  padding: 0.28rem 0.55rem;
+  cursor: pointer;
+}
+.filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.filter-chip {
+  appearance: none;
+  border: 1px solid #202432;
+  background: #171a22;
+  color: #9ea3af;
+  border-radius: 999px;
+  padding: 0.5rem 0.85rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.63rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+.filter-chip:hover {
+  border-color: #2b3041;
+  color: #c9ced8;
+}
+.filter-chip.selected {
+  border-color: rgba(196,154,48,0.7);
+  background: rgba(196,154,48,0.12);
+  color: #f0d48a;
+}
+.filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.45rem;
+  padding-top: 0.2rem;
+}
+.start-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+  border-radius: 3px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.start-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+.filter-status {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+.quiz-empty {
+  border: 1px solid var(--border);
+  background: #111;
+  color: var(--wrong-text);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  border-radius: 3px;
+  padding: 0.75rem 0.9rem;
+}
+
+/* ── Loading ──────────────────────────────── */
+.loading {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ── Screen wrapper ───────────────────────── */
+.screen {
+  animation: appear 0.25s ease both;
+}
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Top bar ──────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.topbar-left {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.topbar-sep { color: var(--border-hover); }
+.topbar-right { color: var(--muted); }
+
+/* ── Progress bar ─────────────────────────── */
+.progress-track {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 2.5rem;
+  position: relative;
+  overflow: visible;
+}
+.progress-fill {
+  height: 1px;
+  background: var(--accent);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ── Question ─────────────────────────────── */
+.question-text {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 2rem;
+}
+.claim-label {
+  display: block;
+  margin-top: 1.1rem;
+  margin-bottom: 0.15rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.math {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.16em;
+  font-weight: 700;
+  color: #f1d58b;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(196,154,48,0.2);
+}
+.math sub, .math sup {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+.math sub { bottom: -0.35em; }
+.math sup { top:    -0.55em; }
+
+/* ── Options ──────────────────────────────── */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.8rem 1.1rem;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  font-family: 'Lora', Georgia, serif;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  width: 100%;
+  transition: border-color 0.12s, background 0.12s, transform 0.1s, opacity 0.2s;
+  position: relative;
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  transform: translateX(3px);
+}
+.opt-key {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 1rem;
+  flex-shrink: 0;
+  padding-top: 0.22rem;
+  transition: color 0.12s;
+}
+.opt:hover:not(:disabled) .opt-key { color: var(--accent); }
+
+/* State: selected (before reveal) */
+.opt.selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.opt.selected .opt-key { color: var(--accent); }
+
+/* State: correct */
+.opt.correct {
+  border-color: var(--correct);
+  background: rgba(45,107,63,0.15);
+  color: var(--correct-text);
+}
+.opt.correct .opt-key { color: var(--correct-text); }
+
+/* State: wrong (selected but not correct) */
+.opt.wrong {
+  border-color: var(--wrong);
+  background: rgba(107,45,45,0.15);
+  color: var(--wrong-text);
+}
+.opt.wrong .opt-key { color: var(--wrong-text); }
+
+/* State: dimmed (not selected, not correct) */
+.opt.dimmed { opacity: 0.3; }
+.opt:disabled { cursor: default; }
+
+/* ── Explanation ──────────────────────────── */
+.explanation {
+  border-left: 2px solid var(--correct);
+  background: rgba(45,107,63,0.08);
+  padding: 0.9rem 1.1rem;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: #9dc9a3;
+  border-radius: 0 3px 3px 0;
+  margin-bottom: 1.5rem;
+  animation: slideIn 0.2s ease both;
+}
+.explanation.incorrect {
+  border-color: var(--wrong);
+  background: rgba(107,45,45,0.08);
+  color: #c9a09d;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Footer row ───────────────────────────── */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kbd-hint {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.next-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 0.55rem 1.4rem;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.12s, color 0.12s;
+}
+.next-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--bg);
+}
+.next-btn:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ── Results ──────────────────────────────── */
+.results-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+.score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.score-big {
+  font-family: 'Space Mono', monospace;
+  font-size: 5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.score-of {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.6rem;
+  color: var(--muted);
+}
+.score-label {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 2.5rem;
+}
+.breakdown {
+  border-top: 1px solid var(--border);
+}
+.bd-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #171717;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.bd-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.bd-dot.ok   { background: var(--correct-text); }
+.bd-dot.fail { background: var(--wrong-text); }
+.bd-type { color: var(--accent); flex: 1; }
+.bd-check { margin-left: auto; }
+.bd-check.ok   { color: var(--correct-text); }
+.bd-check.fail { color: var(--wrong-text); }
+
+.restart-btn {
+  margin-top: 2rem;
+  width: 100%;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 0.75rem;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: border-color 0.12s, color 0.12s;
+}
+.restart-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+<div id="app"><p class="loading">loading…</p></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────────
+let all = [], filtered = [], session = [], cur = 0, score = 0, answered = false, quizStarted = false;
+let selectedLectures = new Set();
+let selectedTypes = new Set();
+
+const ALPHA = ['A','B','C','D'];
+const LECTURE_NAMES = {
+  0: 'Recap of Probability Basics and Data',
+  1: 'Hypotheses, Utilities, Estimands, Estimators',
+  2: "Estimators for Learning Algorithms and Winner's Curse",
+  3: 'Conditional Prediction Performance and its Estimators',
+  4: 'Performance Estimation for Pair-Input Data',
+  5: 'Law of Large Numbers',
+  6: 'Learning Curves and Loose Ends',
+  7: 'Nested Resampling'
+};
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────────
+async function boot() {
+  try {
+    const r = await fetch('quiz.json');
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    all = await r.json();
+    renderSetup();
+  } catch(e) {
+    app().innerHTML = `<p style="font-family:monospace;font-size:.8rem;color:#c97e7e">
+      Failed to load quiz.json — ${e.message}
+    </p>`;
+  }
+}
+
+const app = () => document.getElementById('app');
+const quizRoot = () => document.getElementById('quiz-root');
+
+// ── Session ────────────────────────────────────────────────────────────────────
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function fmtType(t) {
+  return t.replace(/_/g, ' ');
+}
+
+function renderSetup() {
+  const lectures = [...new Set(all.map(q => q.lecture))].sort((a, b) => a - b);
+  const types = [...new Set(all.map(q => q.type))].sort((a, b) => a.localeCompare(b));
+  selectedLectures = new Set(lectures);
+  selectedTypes = new Set(types);
+
+  app().innerHTML = `
+<div class="filter-panel">
+  <div class="filter-grid">
+    <div>
+      <div class="filter-group-head">
+        <div class="filter-group-title">Lectures</div>
+        <button class="mini-btn" onclick="selectAllLectures()">select all</button>
+      </div>
+      <div class="filter-list">
+        ${lectures.map(l => `
+          <button type="button" id="lecture-chip-${l}" class="filter-chip selected" onclick="toggleLecture(${l})">
+            ${LECTURE_NAMES[l] || `Lecture ${l}`}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="filter-group-head">
+        <div class="filter-group-title">Question types</div>
+        <button class="mini-btn" onclick="selectAllTypes()">select all</button>
+      </div>
+      <div class="filter-list">
+        ${types.map(t => `
+          <button type="button" id="type-chip-${t}" class="filter-chip selected" onclick="toggleType('${t}')">
+            ${fmtType(t)}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="mini-btn" onclick="selectAllFilters()">select all filters</button>
+      <button class="start-btn" onclick="startQuiz()">start quiz</button>
+      <span class="filter-status" id="filter-status"></span>
+    </div>
+  </div>
+</div>
+<div id="quiz-root"><p class="loading">Choose filters, then press start quiz.</p></div>`;
+  updateFilterStatus();
+}
+
+function getFilters() {
+  const lectures = [...selectedLectures];
+  const types = [...selectedTypes];
+  return { lectures, types };
+}
+
+function getAllLectures() {
+  return [...new Set(all.map(q => q.lecture))];
+}
+
+function getAllTypes() {
+  return [...new Set(all.map(q => q.type))];
+}
+
+function updateFilterStatus() {
+  const status = document.getElementById('filter-status');
+  if (!status) return;
+  const matches = all.filter(q => selectedLectures.has(q.lecture) && selectedTypes.has(q.type)).length;
+  status.textContent = `${matches} matching questions`;
+}
+
+function syncLectureChip(lecture) {
+  const el = document.getElementById(`lecture-chip-${lecture}`);
+  if (el) el.classList.toggle('selected', selectedLectures.has(lecture));
+}
+
+function syncTypeChip(type) {
+  const el = document.getElementById(`type-chip-${type}`);
+  if (el) el.classList.toggle('selected', selectedTypes.has(type));
+}
+
+function toggleLecture(lecture) {
+  if (selectedLectures.has(lecture)) selectedLectures.delete(lecture);
+  else selectedLectures.add(lecture);
+  syncLectureChip(lecture);
+  updateFilterStatus();
+}
+
+function toggleType(type) {
+  if (selectedTypes.has(type)) selectedTypes.delete(type);
+  else selectedTypes.add(type);
+  syncTypeChip(type);
+  updateFilterStatus();
+}
+
+function selectAllLectures() {
+  const lectures = getAllLectures();
+  const shouldUnselect = selectedLectures.size === lectures.length;
+  selectedLectures = shouldUnselect ? new Set() : new Set(lectures);
+  for (const lecture of lectures) syncLectureChip(lecture);
+  updateFilterStatus();
+}
+
+function selectAllTypes() {
+  const types = getAllTypes();
+  const shouldUnselect = selectedTypes.size === types.length;
+  selectedTypes = shouldUnselect ? new Set() : new Set(types);
+  for (const type of types) syncTypeChip(type);
+  updateFilterStatus();
+}
+
+function selectAllFilters() {
+  const lectures = getAllLectures();
+  const types = getAllTypes();
+  const allSelected = selectedLectures.size === lectures.length && selectedTypes.size === types.length;
+
+  selectedLectures = allSelected ? new Set() : new Set(lectures);
+  selectedTypes = allSelected ? new Set() : new Set(types);
+
+  for (const lecture of lectures) syncLectureChip(lecture);
+  for (const type of types) syncTypeChip(type);
+  updateFilterStatus();
+}
+
+function startQuiz() {
+  const { lectures, types } = getFilters();
+
+  filtered = all.filter(q => lectures.includes(q.lecture) && types.includes(q.type));
+  updateFilterStatus();
+
+  if (!filtered.length) {
+    quizStarted = false;
+    quizRoot().innerHTML = `<div class="quiz-empty">No questions match this filter combination.</div>`;
+    return;
+  }
+  newSession(filtered);
+}
+
+function pickSession(pool) {
+  if (pool.length <= 10) return shuffle([...pool]);
+
+  // group by type
+  const byType = {};
+  for (const q of pool) {
+    (byType[q.type] = byType[q.type] || []).push(q);
+  }
+
+  const targetSize = Math.min(10, pool.length);
+  const used = new Set();
+  const picked = [];
+
+  // one per type
+  for (const t of shuffle(Object.keys(byType))) {
+    const pool = shuffle([...byType[t]]);
+    picked.push(pool[0]);
+    used.add(pool[0].id);
+    if (picked.length >= targetSize) break;
+  }
+
+  // fill remainder randomly
+  if (picked.length < targetSize) {
+    const rest = shuffle(pool.filter(q => !used.has(q.id)));
+    for (const q of rest) {
+      if (picked.length >= targetSize) break;
+      picked.push(q);
+    }
+  }
+
+  return shuffle(picked).slice(0, targetSize);
+}
+
+function newSession(source = filtered) {
+  session  = pickSession(source && source.length ? source : all);
+  cur      = 0;
+  score    = 0;
+  answered = false;
+  quizStarted = true;
+  renderQ();
+}
+
+// ── Render question ───────────────────────────────────────────────────────────
+function fmtQuestion(text) {
+  return fmtNotation(text)
+    .replace(/Claim ([AB]):/g, '<span class="claim-label">Claim $1</span>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function fmtNotation(text) {
+  return text
+    .replace(/([^\s<>{}_^]+)_\{([^{}]+)\}/g, '<span class="math">$1<sub>$2</sub></span>')
+    .replace(/([^\s<>{}_^]+)\^\{([^{}]+)\}/g, '<span class="math">$1<sup>$2</sup></span>')
+    .replace(/([^\s<>{}_^]+)_([A-Za-z0-9]+)/g, '<span class="math">$1<sub>$2</sub></span>')
+    .replace(/([^\s<>{}_^]+)\^([A-Za-z0-9]+)/g, '<span class="math">$1<sup>$2</sup></span>');
+}
+
+function fmtPlain(text) {
+  return fmtNotation(text)
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function renderQ() {
+  if (!session.length) return;
+  answered    = false;
+  const q     = session[cur];
+  const pct   = (cur / session.length) * 100;
+  const isEnd = cur === session.length - 1;
+
+  quizRoot().innerHTML = `
+<div class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span>${String(cur + 1).padStart(2,'0')}&thinsp;/&thinsp;${session.length}</span>
+      <span class="topbar-sep">—</span>
+      <span>${fmtType(q.type)}</span>
+      <span class="topbar-sep">—</span>
+      <span>lecture&nbsp;${q.lecture}</span>
+    </div>
+    <div class="topbar-right">${score} correct</div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" style="width:${pct}%"></div>
+  </div>
+
+  <div class="question-text">${fmtQuestion(q.question)}</div>
+
+  <div class="options" id="opts">
+    ${q.options.map((o, i) => `
+      <button class="opt" data-i="${i}" onclick="choose(${i})">
+        <span class="opt-key">${ALPHA[i]}</span>
+        <span>${fmtPlain(o)}</span>
+      </button>
+    `).join('')}
+  </div>
+
+  <div id="exp"></div>
+
+  <div class="footer">
+    <span class="kbd-hint" id="hint">a – d &nbsp;·&nbsp; select</span>
+    <button class="next-btn" id="nbtn" disabled onclick="advance()">
+      ${isEnd ? 'results →' : 'next →'}
+    </button>
+  </div>
+</div>`;
+}
+
+// ── Choose answer ─────────────────────────────────────────────────────────────
+function choose(idx) {
+  if (!quizStarted || answered) return;
+  answered = true;
+
+  const q  = session[cur];
+  const ok = idx === q.answer;
+  session[cur]._ok = ok;
+  if (ok) score++;
+
+  document.querySelectorAll('.opt').forEach((el, i) => {
+    el.disabled = true;
+    if (i === q.answer) el.classList.add('correct');
+    else if (i === idx) el.classList.add('wrong');
+    else                el.classList.add('dimmed');
+  });
+
+  const exp = document.getElementById('exp');
+  exp.className = 'explanation' + (ok ? '' : ' incorrect');
+  exp.innerHTML = fmtPlain(q.explanation);
+
+  document.getElementById('nbtn').disabled = false;
+  document.getElementById('hint').textContent = 'enter / space — next';
+
+  // update score in topbar
+  const tb = document.querySelector('.topbar-right');
+  if (tb) tb.textContent = `${score} correct`;
+}
+
+// ── Advance ───────────────────────────────────────────────────────────────────
+function advance() {
+  cur++;
+  if (cur >= session.length) renderResults();
+  else renderQ();
+}
+
+// ── Results ───────────────────────────────────────────────────────────────────
+function grade(pct) {
+  if (pct >= 90) return 'exam ready.';
+  if (pct >= 70) return 'solid — review weak spots.';
+  if (pct >= 50) return 'decent — more practice needed.';
+  return 'keep studying.';
+}
+
+function renderResults() {
+  const pct = Math.round((score / session.length) * 100);
+
+  const rows = session.map((q, i) => `
+    <div class="bd-row">
+      <div class="bd-dot ${q._ok ? 'ok' : 'fail'}"></div>
+      <span>Q${String(i+1).padStart(2,'0')}</span>
+      <span class="bd-type">${fmtType(q.type)}</span>
+      <span>L${q.lecture}</span>
+      <span class="bd-check ${q._ok ? 'ok' : 'fail'}">${q._ok ? '✓' : '✗'}</span>
+    </div>
+  `).join('');
+
+  quizRoot().innerHTML = `
+<div class="screen">
+  <div class="results-title">session complete</div>
+  <div class="score-row">
+    <span class="score-big">${score}</span>
+    <span class="score-of">/ ${session.length}</span>
+  </div>
+  <div class="score-label">${pct}% &mdash; ${grade(pct)}</div>
+  <div class="breakdown">${rows}</div>
+  <button class="restart-btn" onclick="newSession()">new session →</button>
+</div>`;
+}
+
+// ── Keyboard ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (!quizStarted) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+
+  if (!answered) {
+    const ai = ['a','b','c','d'].indexOf(k);
+    if (ai !== -1) { choose(ai); return; }
+    const ni = ['1','2','3','4'].indexOf(k);
+    if (ni !== -1) { choose(ni); return; }
+  } else {
+    if (k === 'enter' || k === ' ') {
+      const btn = document.getElementById('nbtn');
+      if (btn && !btn.disabled) advance();
+    }
+  }
+});
+
+boot();
+</script>
+</body>
+</html>
