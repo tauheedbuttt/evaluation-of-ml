@@ -411,5 +411,185 @@
     ],
     "answer": 1,
     "explanation": "The outer CV loop estimates the performance of the meta-selector as a whole — including all the variability from the selection step. Each outer fold uses the inner CV to select a model, then tests on data the inner CV never touched. Different outer folds may select different algorithms; that is expected. The outer loop measures the quality of the entire selection process, not any single inner model."
+  },
+
+  {
+    "id": 106,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "A hypothesis h is evaluated on 5 test points. Given k_h^ACC(z) = H(y · h(x)):\n\n| Point | y (true) | h(x) (pred) |\n|-------|----------|-------------|\n|   1   |    +1    |     +1      |\n|   2   |    +1    |     −1      |\n|   3   |    −1    |     −1      |\n|   4   |    −1    |     +1      |\n|   5   |    +1    |     +1      |\n\nThe U-statistic estimator averages k_h^ACC over all 5 points. What is θ̂_h?",
+    "options": ["0.40", "0.60", "0.80", "1.00"],
+    "answer": 1,
+    "explanation": "Evaluate H(y·h(x)) for each point:\nPoint 1: H((+1)(+1)) = H(1) = 1\nPoint 2: H((+1)(−1)) = H(−1) = 0\nPoint 3: H((−1)(−1)) = H(1) = 1\nPoint 4: H((−1)(+1)) = H(−1) = 0\nPoint 5: H((+1)(+1)) = H(1) = 1\nAverage = (1+0+1+0+1)/5 = 3/5 = 0.60"
+  },
+  {
+    "id": 107,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "Four binary-labeled test samples with model scores:\n\n| Sample | y (true) | h(x) score |\n|--------|----------|------------|\n|   A    |    +1    |    0.80    |\n|   B    |    +1    |    0.30    |\n|   C    |    −1    |    0.60    |\n|   D    |    −1    |    0.10    |\n\nGiven: AUC = (1/|Υ|) Σ H(h(x_pos) − h(x_neg)) over all (positive, negative) pairs.\nH(a) = 1 if a > 0, 0.5 if a = 0, 0 if a < 0.\n\nWhat is the estimated AUC?",
+    "options": ["0.50", "0.75", "0.25", "1.00"],
+    "answer": 1,
+    "explanation": "All (positive, negative) pairs from {A,B} × {C,D}:\n(A,C): H(0.80−0.60) = H(0.20) = 1\n(A,D): H(0.80−0.10) = H(0.70) = 1\n(B,C): H(0.30−0.60) = H(−0.30) = 0\n(B,D): H(0.30−0.10) = H(0.20) = 1\nAUC = (1+1+0+1)/4 = 3/4 = 0.75"
+  },
+  {
+    "id": 108,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "Estimator θ̂ takes values with the following distribution:\n\n| θ̂(s) | Probability |\n|--------|-------------|\n|   3    |     0.5     |\n|   7    |     0.5     |\n\nTrue estimand θ = 4.\n\nGiven: Var[θ̂] = E[θ̂²] − (E[θ̂])², B[θ̂] = E[θ̂] − θ, MSE = Var + B²\n\nWhat is MSE[θ̂]?",
+    "options": ["4", "5", "6", "9"],
+    "answer": 1,
+    "explanation": "E[θ̂] = 3·0.5 + 7·0.5 = 5\nE[θ̂²] = 9·0.5 + 49·0.5 = 29\nVar[θ̂] = 29 − 25 = 4\nB[θ̂] = 5 − 4 = 1  →  B² = 1\nMSE = 4 + 1 = 5"
+  },
+  {
+    "id": 109,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "4 data points: z₁=(y=3), z₂=(y=1), z₃=(y=4), z₄=(y=2). Model scores: h(x₁)=2.5, h(x₂)=1.0, h(x₃)=1.5, h(x₄)=3.0.\n\nGiven: concordance k_h(z,z') = H((y−y')(h(x)−h(x'))) for all pairs (i,j) with y_i > y_j.\n\nHow many of the 6 valid pairs are concordant (k_h = 1)?",
+    "options": ["2", "3", "4", "6"],
+    "answer": 1,
+    "explanation": "Valid pairs (y_i > y_j) and k_h values:\n(z₁,z₂): y 3>1, H((2)(2.5−1.0))=H(3)=1 ✓\n(z₁,z₄): y 3>2, H((1)(2.5−3.0))=H(−0.5)=0 ✗\n(z₃,z₁): y 4>3, H((1)(1.5−2.5))=H(−1)=0 ✗\n(z₃,z₂): y 4>1, H((3)(1.5−1.0))=H(1.5)=1 ✓\n(z₃,z₄): y 4>2, H((2)(1.5−3.0))=H(−3)=0 ✗\n(z₄,z₂): y 2>1, H((1)(3.0−1.0))=H(2)=1 ✓\nConcordant pairs = 3. Concordance index = 3/6 = 0.50."
+  },
+  {
+    "id": 110,
+    "type": "multiple_choice",
+    "lecture": 2,
+    "question": "Two classifiers h₁ and h₂ are each a fair coin flip: θ₁ = θ₂ = 0.5. Both are evaluated on a SINGLE test point. The 4 equally likely outcomes are:\n\n| θ̂₁ | θ̂₂ | max{θ̂₁, θ̂₂} |\n|-----|-----|---------------|\n|  1  |  1  |       1       |\n|  1  |  0  |       1       |\n|  0  |  1  |       1       |\n|  0  |  0  |       0       |\n\nWhat is E[max{θ̂₁, θ̂₂}] and how does it compare to θ_max = max{θ₁, θ₂} = 0.5?",
+    "options": [
+      "E[max] = 0.50, equal to θ_max (no winner's curse with equal θ)",
+      "E[max] = 0.67, greater than θ_max",
+      "E[max] = 0.75, greater than θ_max",
+      "E[max] = 1.00, greater than θ_max"
+    ],
+    "answer": 2,
+    "explanation": "E[max{θ̂₁,θ̂₂}] = (1+1+1+0)/4 = 3/4 = 0.75. True θ_max = max{0.5,0.5} = 0.5. The winner's curse inflates the expected maximum from 0.5 to 0.75 — a 0.25 optimistic bias — even though both classifiers are identically worthless. This is the coin-flip example from the lecture."
+  },
+  {
+    "id": 111,
+    "type": "multiple_choice",
+    "lecture": 3,
+    "question": "A dataset has 5 water samples with sensor readings (inputs) and concentration vectors (outputs):\n\n| Sample | Input          | Output     |\n|--------|----------------|------------|\n|   1    | [1.2, 0.5]     | (5, 3, 2)  |\n|   2    | [1.2, 0.5]     | (5, 3, 2)  |\n|   3    | [0.8, 1.1]     | (5, 3, 2)  |\n|   4    | [1.5, 0.3]     | (8, 6, 4)  |\n|   5    | [2.0, 0.7]     | (8, 6, 4)  |\n\nTraining = {1, 2, 4}. Test = sample 3.\n\nYou want to estimate performance on outputs NEVER seen in training. Does sample 3 satisfy OTS-O?",
+    "options": [
+      "Yes — input [0.8, 1.1] is not in training inputs",
+      "No — output (5, 3, 2) appears in training (samples 1 and 2)",
+      "Yes — sample 3 itself was not in training",
+      "Cannot determine without knowing the estimand"
+    ],
+    "answer": 1,
+    "explanation": "OTS-O requires the test OUTPUT to be absent from all training outputs. Training outputs are {(5,3,2), (8,6,4)}. Sample 3 has output (5,3,2), which IS in the training outputs (samples 1 and 2 have the same output). So OTS-O is NOT satisfied. Sample 3 does satisfy OTS-I (its input [0.8,1.1] differs from all training inputs), but not OTS-O."
+  },
+  {
+    "id": 112,
+    "type": "multiple_choice",
+    "lecture": 3,
+    "question": "5 data points at 1D positions (km): A=0, B=1, C=4, D=5, E=9.\nSpatial LOO-CV with threshold δ = 2 km. Test point = C (position 4).\n\nRule: training points must satisfy distance ≥ δ from test. Points with distance < δ are ignored.\n\nWhich points are IGNORED (excluded from both train and test) in this fold?",
+    "options": [
+      "D only  (distance = 1 < 2)",
+      "B and D  (distances = 3 and 1)",
+      "B only  (distance = 3 < 2)... wait",
+      "No points ignored — all used as training"
+    ],
+    "answer": 0,
+    "explanation": "Distances from test point C=4:\nA: |4−0|=4 ≥ 2 → training\nB: |4−1|=3 ≥ 2 → training\nD: |4−5|=1 < 2 → IGNORED\nE: |4−9|=5 ≥ 2 → training\nOnly D is within the 2 km buffer and must be excluded. This fold trains on {A,B,E} and tests on {C}."
+  },
+  {
+    "id": 113,
+    "type": "multiple_choice",
+    "lecture": 4,
+    "question": "Partial drug-target affinity matrix (? = unknown, values = measured affinity):\n\n|      | T1  | T2  | T3  | T4  |\n|------|-----|-----|-----|-----|\n|  D1  | 5.2 | 3.8 |  ?  |  ?  |\n|  D2  |  ?  | 4.1 | 2.9 |  ?  |\n|  D3  |  ?  |  ?  |  ?  |  ?  |\n\nTraining uses all known entries: (D1,T1)=5.2, (D1,T2)=3.8, (D2,T2)=4.1, (D2,T3)=2.9.\n\nWhich scenario applies to the test case (D3, T4)?",
+    "options": ["IDIT — both D3 and T4 seen in training", "IDOT — D3 seen, T4 unseen", "ODIT — D3 unseen, T4 seen", "ODOT — both D3 and T4 unseen"],
+    "answer": 3,
+    "explanation": "Drugs seen in training: {D1, D2}. Targets seen in training: {T1, T2, T3}.\nFor test case (D3, T4):\n• D3 does NOT appear in any training entry → Off-training-set drug (OD)\n• T4 does NOT appear in any training entry → Off-training-set target (OT)\nResult: ODOT — the hardest case. Only the global mean can be used as a simple baseline without side information."
+  },
+  {
+    "id": 114,
+    "type": "multiple_choice",
+    "lecture": 4,
+    "question": "Using the same affinity matrix as the previous question:\nKnown entries: (D1,T1)=5.2, (D1,T2)=3.8, (D2,T2)=4.1, (D2,T3)=2.9\n\nWithout side information, what is the simple baseline prediction for the IDOT test case (D1, T4) — where D1 is known but T4 is entirely new?\n\nBaseline for IDOT: row mean (average affinity of the known drug across all its known targets).",
+    "options": ["3.95  (column mean of T2 and T3)", "4.00  (global mean of all entries)", "4.50  (row mean of D1)", "5.20  (D1's highest affinity)"],
+    "answer": 2,
+    "explanation": "For IDOT, the drug is known but the target is new. The best simple baseline is the row mean for D1: average all known affinities for drug D1.\nD1's known entries: T1=5.2, T2=3.8. Row mean = (5.2 + 3.8)/2 = 4.5.\n(Global mean = (5.2+3.8+4.1+2.9)/4 = 4.0 — used for ODOT. Column mean for T4 is undefined since T4 has no known entries.)"
+  },
+  {
+    "id": 115,
+    "type": "multiple_choice",
+    "lecture": 5,
+    "question": "Using the same matrix: known entries (D1,T1)=5.2, (D1,T2)=3.8, (D2,T2)=4.1, (D2,T3)=2.9.\n\nWhat is the simple baseline prediction for the ODOT test case (D3, T4) — where BOTH D3 and T4 are entirely new?\n\nBaseline for ODOT: global mean (average over all known entries).",
+    "options": ["3.85", "4.00", "4.25", "4.50"],
+    "answer": 1,
+    "explanation": "For ODOT, neither the drug nor the target has any known affinity information. The only available baseline is the global mean: (5.2 + 3.8 + 4.1 + 2.9) / 4 = 16.0 / 4 = 4.00."
+  },
+  {
+    "id": 116,
+    "type": "multiple_choice",
+    "lecture": 5,
+    "question": "Classification accuracy is measured on m = 50 IID test points (a = 1, so bounded in [0,1]).\n\nGiven Hoeffding's inequality: P[|C_avg − μ_C| > ε] ≤ 2e^(−2ε²m/a²)\n\nWhich expression is the correct upper bound for P[|accuracy − true_accuracy| > 0.1]?",
+    "options": ["2e^{−0.5}  ≈ 1.21", "2e^{−1}   ≈ 0.74", "2e^{−2}   ≈ 0.27", "2e^{−4}   ≈ 0.04"],
+    "answer": 1,
+    "explanation": "Plug in ε=0.1, m=50, a=1:\n2e^(−2·(0.1)²·50/1²) = 2e^(−2·0.01·50) = 2e^(−1) ≈ 0.74.\nNote: with only 50 points and ε=0.1, the bound is 0.74 — not very tight. With m=200, it becomes 2e^(−4)≈0.037. The bound tightens exponentially as m grows."
+  },
+  {
+    "id": 117,
+    "type": "multiple_choice",
+    "lecture": 5,
+    "question": "Four distributions. The Law of Large Numbers guarantees the sample average converges to the true mean — but ONLY when the mean is finite.\n\nFor which distribution does LLN FAIL to hold?\n\nA) Uniform on [0, 1]: mean = 0.5\nB) Gaussian with μ=2, σ=1: mean = 2\nC) Cauchy-Lorentz distribution: mean is undefined\nD) Bernoulli(0.3): mean = 0.3",
+    "options": ["A — Uniform", "B — Gaussian", "C — Cauchy-Lorentz", "D — Bernoulli"],
+    "answer": 2,
+    "explanation": "LLN requires finite mean (μ_C < ∞). A, B, D all have well-defined finite means. C (Cauchy-Lorentz) has an undefined mean — its tails decay so slowly that the integral diverges. Adding more Cauchy samples does not make the average converge. The sample mean of a Cauchy distribution has the same Cauchy distribution regardless of how many samples you take."
+  },
+  {
+    "id": 118,
+    "type": "multiple_choice",
+    "lecture": 6,
+    "question": "A learning algorithm is run with increasing training set sizes. Estimated accuracy (on held-out test data) at each size:\n\n| Training size t | Accuracy |\n|-----------------|----------|\n|       10        |   0.61   |\n|       50        |   0.72   |\n|      100        |   0.77   |\n|      500        |   0.80   |\n|     1000        |   0.80   |\n|     5000        |   0.81   |\n\nWhat does the curve suggest about this algorithm-distribution pair?",
+    "options": [
+      "The algorithm is still improving — just needs more data",
+      "The curve has saturated near 0.80 due to irreducible noise in the data distribution",
+      "The algorithm is overfitting — test accuracy should decrease",
+      "The training distribution differs from the test distribution"
+    ],
+    "answer": 1,
+    "explanation": "From t=500 onward, accuracy barely changes (0.80 → 0.81). This is learning curve saturation: even infinite data cannot push accuracy above ~0.80 because the distribution itself has irreducible noise — some inputs in the data have a non-deterministic relationship with the label. This ceiling is a property of the distribution, not a bug in the algorithm."
+  },
+  {
+    "id": 119,
+    "type": "multiple_choice",
+    "lecture": 6,
+    "question": "A hospital has trained model h = A(S_train) on a fixed cohort of 300 patients. They now want to know: 'How well does THIS specific model perform on future patients?'\n\nWhich setting is this, and what does the lecture recommend?",
+    "options": [
+      "RQ1, conditional — use hold-out: evaluate h on a separate test set not used in training",
+      "RQ1, unconditional — use cross-validation to average over training variability",
+      "RQ2, conditional — degenerate case, variance = 0, no useful analysis",
+      "RQ2, unconditional — use cross-validation for lower variance"
+    ],
+    "answer": 0,
+    "explanation": "RQ1 asks about a hypothesis trained on a FIXED training set (not the whole sample). Conditional perspective means we care about THIS specific trained model h, not the average over all possible training sets. The lecture recommends plain hold-out: evaluate h on S_test. CV would train on different (permuted) data, producing different hypotheses — introducing bias relative to THIS h. Resubstitution is always optimistically biased."
+  },
+  {
+    "id": 120,
+    "type": "multiple_choice",
+    "lecture": 7,
+    "question": "Two algorithms A₁ and A₂ are compared. Their hold-out accuracies on the SAME test set S_test:\n  θ̂₁(s) = 0.72,  θ̂₂(s) = 0.68\n\nTrue expected performances: θ₁ = 0.65, θ₂ = 0.61\nθ_sel (selector's true performance) ∈ (0.61, 0.65)\n\nA researcher reports θ̂_max = max{0.72, 0.68} = 0.72 as the selected model's performance.\n\nWhat is the direction and approximate magnitude of the bias?",
+    "options": [
+      "Positive bias: 0.72 overestimates θ_sel by at least 0.07",
+      "Negative bias: 0.72 underestimates θ_sel",
+      "Zero bias: hold-out guarantees unbiased estimation",
+      "Bias direction depends on which algorithm the selector picks"
+    ],
+    "answer": 0,
+    "explanation": "θ_sel ∈ (0.61, 0.65) since the selector sometimes picks the wrong algorithm. The reported θ̂_max = 0.72 exceeds even θ_max = 0.65. So the bias = 0.72 − θ_sel > 0.72 − 0.65 = 0.07 — at minimum +0.07, and positive (optimistic). This is the winner's curse: using the same S_test for both selection and reporting inflates the score. The fix is nested resampling: use separate data for selection and for reporting."
+  },
+  {
+    "id": 121,
+    "type": "multiple_choice",
+    "lecture": 7,
+    "question": "15 data points are split for nested CV. Outer fold 1: test = {1, 2, 3}, train+val = {4, …, 15}. The inner CV uses {4, …, 15} to select between two algorithms.\n\nWhat is the role of points {1, 2, 3} in outer fold 1?",
+    "options": [
+      "Select which algorithm wins (inner selection loop)",
+      "Train the candidate algorithms",
+      "Estimate the meta-selector's true performance (outer evaluation loop)",
+      "Validate hyperparameters before final training"
+    ],
+    "answer": 2,
+    "explanation": "In nested CV: the INNER loop (using {4,...,15}) handles model selection. The OUTER test set {1,2,3} is completely untouched by selection — it is used only to evaluate how well the entire selection pipeline (the meta-selector) performs. This separation is what prevents the winner's curse from inflating the outer performance estimate."
   }
 ]
