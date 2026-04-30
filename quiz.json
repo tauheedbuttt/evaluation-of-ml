@@ -1,566 +1,415 @@
 [
   {
-    "id": 1,
-    "type": "bias",
-    "lecture": 2,
-    "question": "Claim A: The hold-out estimator with fixed training size t is unbiased for θ_{A,t} (expected prediction performance of algorithm A trained on t points).\n\nClaim B: The resubstitution estimator is unbiased for θ_{A,t} when the learning algorithm is a 1-nearest-neighbor classifier.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Hold-out evaluates on separate test data — always unbiased for θ_{A,t}. For 1-NN, resubstitution reports 100% training accuracy by construction (every point is its own nearest neighbour). By Jensen's inequality, taking the max over all Voronoi partitions inflates the estimate above the true value. Resubstitution is optimistically biased."
-  },
-  {
-    "id": 2,
-    "type": "consistency",
-    "lecture": 6,
-    "question": "Fix training size t. As the total sample size |S| → ∞:\n\nClaim A: The hold-out estimator with fixed t is consistent for θ_{A,t}.\n\nClaim B: A cross-validation estimator is consistent for θ_{A,t}, provided the number of averaged train-test splits also grows with |S|.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 2,
-    "explanation": "Hold-out with fixed t only adds more test points as |S| grows. Training variance (from the random training set) is never reduced — the estimator converges to the performance of that one fixed training set, not the true θ_{A,t}. CV averages over many different training sets, so both sources of variance shrink. CV is consistent for most practical algorithms under that condition."
-  },
-  {
-    "id": 3,
-    "type": "ordering",
-    "lecture": 7,
-    "question": "Two hypotheses have distinct true performances θ_min < θ_max. A selector picks whichever hypothesis looks better on the training sample. Let θ_sel be the selector's true expected performance, and E[θ̂_max(S)] the expected value of the maximum estimate on the same sample.\n\nWhich ordering is correct?",
-    "options": [
-      "θ_min < θ_max < θ_sel < E[θ̂_max(S)]",
-      "θ_min < θ_sel < θ_max < E[θ̂_max(S)]",
-      "θ_min = θ_sel < θ_max < E[θ̂_max(S)]",
-      "θ_min < θ_sel < E[θ̂_max(S)] < θ_max"
-    ],
-    "answer": 1,
-    "explanation": "θ_sel < θ_max because the selector sometimes picks the worse hypothesis (random sample noise). θ_max < E[θ̂_max(S)] by Jensen's inequality — max is convex, so the expected maximum of estimates strictly exceeds the maximum of expected values whenever estimator variance is nonzero. The full chain: θ_min < θ_sel < θ_max < E[θ̂_max(S)]."
-  },
-  {
-    "id": 4,
-    "type": "rq1_rq2",
-    "lecture": 6,
-    "question": "A clinician trains a model on a fixed cohort of 200 patients and wants to know how well this specific trained model generalises to future patients.\n\nClaim A: Cross-validation is the recommended estimator for this research question.\n\nClaim B: Plain hold-out on the original fixed training/test split is the recommended estimator.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 2,
-    "explanation": "This is RQ1 from the conditional perspective: the estimand is the performance of the specific hypothesis trained on this cohort. CV changes the training set across folds, introducing bias of unknown direction (can be optimistic or pessimistic). Hold-out with the original split evaluates the actual hypothesis of interest and is conditionally unbiased. The literature recommends hold-out here."
-  },
-  {
-    "id": 5,
-    "type": "spatial",
-    "lecture": 3,
-    "question": "Training points: x=2 (label +1), x=5 (label −1), x=8 (label +1), x=11 (label −1).\nTest point: x=6. Buffer zone δ=2.\n\nSpatial hold-out excludes all training points with distance < δ from the test point. After applying the buffer, what is the training set and what does 1-NN predict for x=6?",
-    "options": [
-      "Training = {x=2, x=8, x=11}; prediction = +1",
-      "Training = {x=2, x=11}; prediction = −1",
-      "Training = {x=2, x=8, x=11}; prediction = −1",
-      "Training = {x=2, x=11}; prediction = +1"
-    ],
-    "answer": 0,
-    "explanation": "Distances from x=6: x=2→4, x=5→1, x=8→2, x=11→5. Buffer excludes points with distance < δ=2. Only x=5 (distance 1 < 2) is excluded. Training = {x=2, x=8, x=11}. Nearest to x=6: x=8 at distance 2 (label +1). Prediction: +1."
-  },
-  {
-    "id": 6,
-    "type": "bias_variance_mse",
+    "id": 68,
+    "type": "claim_chooser",
     "lecture": 1,
-    "question": "Let θ̂₁ and θ̂₂ be two independent, unbiased estimators of the same estimand θ, each with variance σ².\n\nClaim A: The averaged estimator (θ̂₁ + θ̂₂)/2 is unbiased for θ.\n\nClaim B: Var[(θ̂₁ + θ̂₂)/2] = σ²/2.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Bias averages linearly: bias of average = (0+0)/2 = 0. So A is true. For variance with independent estimators: Var[(θ̂₁+θ̂₂)/2] = (1/4)Var[θ̂₁] + (1/2)Cov[θ̂₁,θ̂₂] + (1/4)Var[θ̂₂] = σ²/4 + 0 + σ²/4 = σ²/2. So B is also true. Both A and B are correct."
-  },
-  {
-    "id": 7,
-    "type": "learning_curve",
-    "lecture": 6,
-    "question": "Claim A: For all learning algorithms and all data distributions, θ_{A,p,t+1} ≥ θ_{A,p,t} — adding one more training point never decreases expected performance.\n\nClaim B: The double descent phenomenon refers to cases where the learning curve can non-monotonically decrease and then increase again as training set size or model complexity grows.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 2,
-    "explanation": "Claim A is a rule of thumb, not a theorem — no-free-lunch theorems guarantee counter-examples exist for any algorithm. 'For all' makes it false. Claim B is correct: double descent describes a non-monotone curve that dips before rising again, observed empirically in deep neural networks and some simpler models. Only B holds."
-  },
-  {
-    "id": 8,
-    "type": "nested_cv",
-    "lecture": 7,
-    "question": "A researcher evaluates 50 feature subsets using leave-one-out CV on the same dataset, selects the best-looking subset, and reports its LOO-CV score as the final performance estimate.\n\nClaim A: The reported LOO-CV score is an unbiased estimate of the selected subset's true performance.\n\nClaim B: The reported LOO-CV score overestimates the true performance of the selected subset.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 2,
-    "explanation": "Winner's curse: the same data is used both for selection (picking the best subset) and for reporting the score. Jensen's inequality: E[max over 50 estimates] > max over 50 true performances. The best-looking subset is inflated by the selection process, even when individual LOO-CV estimates are unbiased. This is exactly the Exercise 4 result — with enough random subsets, one looks good purely by chance."
-  },
-  {
-    "id": 9,
-    "type": "bias",
-    "lecture": 7,
-    "question": "Let θ̂_max(S) = max{θ̂₁(S), θ̂₂(S)}, where θ̂₁ and θ̂₂ are unbiased hold-out estimators evaluated on the same sample S.\n\nClaim A: If θ₁ = θ₂, then θ̂_max(S) is an unbiased estimator of max{θ₁, θ₂}.\n\nClaim B: If θ₁ ≠ θ₂, then θ̂_max(S) is an unbiased estimator of max{θ₁, θ₂}.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "Let S denote an IID sample and θ̂(S) be an estimator of θ. Let π be a permutation that rearranges the sample points in S. Let B[θ̂(S)] denote the bias of θ̂.\n\nWhich of the following are possible:\n1) B[θ̂(S)] < B[θ̂(π·S)]\n2) B[θ̂(S)] > B[θ̂(π·S)]",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 3,
-    "explanation": "Jensen's inequality: since max is convex, E[max{θ̂₁,θ̂₂}] ≥ max{E[θ̂₁], E[θ̂₂]} = max{θ₁, θ₂}, with strict inequality whenever estimators have nonzero variance. This holds regardless of whether θ₁ = θ₂ or not. Taking the maximum on the same sample always introduces optimistic bias. Neither A nor B is correct."
+    "explanation": "Since S is IID, any permutation π·S has the same joint distribution as S — all orderings are equally likely. Therefore E[θ̂(π·S)] = E[θ̂(S)], which means B[θ̂(π·S)] = E[θ̂(π·S)] − θ = E[θ̂(S)] − θ = B[θ̂(S)]. The two biases are always equal, so neither strict inequality can ever hold."
   },
   {
-    "id": 10,
-    "type": "lln_hoeffding",
-    "lecture": 5,
-    "question": "Claim A: Hoeffding's inequality provides a useful exponential bound on the probability that the sample mean of classification accuracy deviates from the true expected accuracy.\n\nClaim B: Hoeffding's inequality provides a useful exponential bound on the probability that the sample mean of squared regression error deviates from its expected value.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 69,
+    "type": "claim_chooser",
+    "lecture": 2,
+    "question": "Let φ be a strictly concave function and let A be a real-valued random variable with nonzero variance.\n\nWhich of the following are possible:\n1) E[φ(A)] = φ(E[A])\n2) E[φ(A)] > φ(E[A])",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
+    "answer": 3,
+    "explanation": "Jensen's inequality for concave functions states E[φ(A)] ≤ φ(E[A]), with equality only when A is constant (zero variance). Since A has nonzero variance, the inequality is strict: E[φ(A)] < φ(E[A]). So 1) equality is impossible (requires zero variance), and 2) E[φ(A)] > φ(E[A]) contradicts Jensen directly. Neither is possible."
+  },
+  {
+    "id": 70,
+    "type": "claim_chooser",
+    "lecture": 1,
+    "question": "Let θ̂ be an estimator with nonzero bias B[θ̂] ≠ 0.\n\nGiven: MSE[θ̂] = Var[θ̂] + B[θ̂]²\n\nWhich of the following are possible:\n1) MSE[θ̂] = Var[θ̂]\n2) MSE[θ̂] < Var[θ̂]",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
+    "answer": 3,
+    "explanation": "MSE = Var[θ̂] + B[θ̂]². Since B[θ̂] ≠ 0, we have B[θ̂]² > 0, so MSE = Var + B² > Var strictly. Equality MSE = Var requires B² = 0 — impossible here. MSE < Var would require B² < 0 — impossible since B² ≥ 0. Neither is possible."
+  },
+  {
+    "id": 71,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "An estimator θ̂ has E[θ̂(S)] = 5 and E[θ̂(S)²] = 30. The true estimand is θ = 4.\n\nGiven:\n  Var[θ̂] = E[θ̂²] − (E[θ̂])²\n  B[θ̂] = E[θ̂] − θ\n  MSE[θ̂] = Var[θ̂] + B[θ̂]²\n\nWhat is MSE[θ̂]?",
+    "options": ["5", "6", "7", "26"],
     "answer": 1,
-    "explanation": "Hoeffding requires observations bounded in [b, b+a] with finite interval width a. Classification accuracy is bounded in [0,1], so a=1 — Hoeffding applies and convergence is exponentially fast. Squared regression error is unbounded (errors can be arbitrarily large), so a=∞ and the Hoeffding bound is trivial. Only A holds."
+    "explanation": "Var[θ̂] = E[θ̂²] − (E[θ̂])² = 30 − 25 = 5. Bias = E[θ̂] − θ = 5 − 4 = 1, so Bias² = 1. MSE = Var + Bias² = 5 + 1 = 6."
   },
   {
-    "id": 11,
-    "type": "pair_input",
-    "lecture": 4,
-    "question": "In a drug-target interaction prediction task, a model is tested on a case where the drug appeared in training data but the target protein did not. The specific pair was not in training.\n\nWhich scenario applies, and what is the best simple baseline prediction without side information?",
+    "id": 72,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "θ̂₁ and θ̂₂ are independent unbiased estimators, both with variance σ² = 8. Define θ̂_avg = (θ̂₁ + θ̂₂)/2.\n\nGiven: Var[(θ̂₁ + θ̂₂)/2] = (1/4)Var[θ̂₁] + (1/2)Cov[θ̂₁,θ̂₂] + (1/4)Var[θ̂₂]\n\nWhat is Var[θ̂_avg]?",
+    "options": ["2", "4", "8", "16"],
+    "answer": 1,
+    "explanation": "For independent estimators: Var[(θ̂₁ + θ̂₂)/2] = (1/4)Var[θ̂₁] + (1/4)Var[θ̂₂] = (1/4)·8 + (1/4)·8 = 2 + 2 = 4. The covariance term vanishes because the estimators are independent. Averaging two independent estimators halves the variance."
+  },
+  {
+    "id": 73,
+    "type": "claim_chooser",
+    "lecture": 2,
+    "question": "Algorithm A is a utility maximizer: it picks the hypothesis h ∈ H that maximizes estimated performance on training sample S. Let θ_A be A's true expected performance on new data.\n\nWhich of the following are possible for the resubstitution estimator:\n1) E[θ̂_Resub(S)] < θ_A  (pessimistic bias)\n2) E[θ̂_Resub(S)] = θ_A  (unbiased)",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
+    "answer": 3,
+    "explanation": "Resubstitution evaluates the hypothesis on the same data used to select it, so θ̂_Resub(s) = max_{h∈H}{θ̂_h(s)}. max is convex, so by Jensen's inequality: E[max_{h∈H}{θ̂_h(S)}] ≥ max_{h∈H}{E[θ̂_h(S)]}. This inequality is strict when the estimators differ on any sample. Resubstitution is therefore always optimistically (upward) biased — neither pessimistic nor zero bias is possible."
+  },
+  {
+    "id": 74,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "A binary classifier achieves AUC = 0.7 on a test set. What is the correct interpretation?",
     "options": [
-      "ODOT — predict the global mean affinity across all known pairs",
-      "IDOT — predict the row mean (this drug's average affinity across training targets)",
-      "ODIT — predict the column mean (average affinity for this target across training drugs)",
-      "IDIT — interpolate from other known pairs involving this drug and target"
+      "The classifier correctly labels 70% of all examples",
+      "Given a random positive and a random negative example, the classifier scores the positive higher with probability 0.7",
+      "The false positive rate of the classifier is 0.7",
+      "The classifier's sensitivity (recall) is 0.7"
     ],
     "answer": 1,
-    "explanation": "Drug is In-training-set, Target is Off-training-set → IDOT. Without side information, no data about this specific target exists, so target-specific interaction effects cannot be captured. The only signal available is the drug's overall potency: its average affinity (row mean) across all training targets. Column mean requires training data involving the target, which does not exist here."
+    "explanation": "AUC estimates θ_h = E[H(h(X) − h(X')) | Y=+1, Y'=−1]: the probability the model assigns a higher score to a randomly chosen positive than to a randomly chosen negative. AUC = 0.5 is a random classifier; AUC = 1 is perfect. It does not directly measure accuracy, FPR, or recall."
   },
   {
-    "id": 12,
-    "type": "bias",
-    "lecture": 7,
-    "question": "Let θ̂_max(S) = max{θ̂₁(S), θ̂₂(S)} be computed on the same sample S.\n\nClaim A: Even if both θ̂₁ and θ̂₂ are pessimistically biased, θ̂_max can still be optimistically biased for max{θ₁, θ₂}.\n\nClaim B: If θ̂₁ and θ̂₂ have exactly zero variance, the max-induced optimistic bias disappears.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 75,
+    "type": "multiple_choice",
+    "lecture": 2,
+    "question": "You have n = 50 labeled data points and apply leave-one-out cross-validation (LOO-CV) to estimate a learning algorithm's performance.\n\nHow many training points does the algorithm use in each fold?",
+    "options": ["49", "50", "1", "25"],
     "answer": 0,
-    "explanation": "Claim A is true because Jensen's effect acts on the random max itself, not on whether individual estimators are unbiased. The maximum on one sample can still sit above the true maximum in expectation. Claim B is also true: if both estimators are deterministic constants (zero variance), then max{θ̂₁, θ̂₂} = max{θ₁, θ₂} exactly, so no optimistic inflation remains."
+    "explanation": "In LOO-CV each single point takes a turn as the test set, leaving n − 1 = 49 points for training. This is repeated n = 50 times. LOO-CV corresponds to the U-statistic for learning algorithm utilities when the inner utility has degree 1 and the algorithm is symmetric."
   },
   {
-    "id": 13,
-    "type": "consistency",
-    "lecture": 6,
-    "question": "Claim A: Hold-out with fixed training size t is generally not consistent for θ_{A,t}, because increasing |S| only reduces test-set variance while training-set variance remains.\n\nClaim B: Cross-validation estimators are typically consistent for θ_{A,t} if the number of averaged train-test splits also grows with |S|.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims match the lecture result. Fixed-t hold-out never averages over fresh training sets, so one variance source stays. CV can reduce both test-split noise and training-split noise when the number of averaged splits increases with sample size (with caveats for pathological unstable learners)."
+    "id": 76,
+    "type": "claim_chooser",
+    "lecture": 1,
+    "question": "Let θ̂_U be the U-statistic for a degree-1 utility k evaluated on an IID sample of size n.\n\nWhich of the following are possible:\n1) θ̂_U is biased\n2) Another unbiased estimator θ̂_alt exists with Var[θ̂_alt] < Var[θ̂_U]",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
+    "answer": 3,
+    "explanation": "U-statistics on IID data have two fundamental properties: (1) they are unbiased — E[θ̂_U(S)] = θ for any IID sample, and (2) they achieve minimum variance among all unbiased estimators — no other unbiased estimator can have smaller variance. Both claims contradict these properties, so neither is possible."
   },
   {
-    "id": 14,
-    "type": "ordering",
-    "lecture": 7,
-    "question": "Suppose two options have equal true performance θ₁ = θ₂.\n\nClaim A: The selector's true expected performance θ_sel equals θ_max.\n\nClaim B: The expected max-on-sample score E[θ̂_max(S)] equals θ_max.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "With equal true performance, θ_min = θ_sel = θ_max, so Claim A is true. But Jensen still inflates the sample max score: E[θ̂_max(S)] > θ_max whenever estimator variance is nonzero. Therefore Claim B is false."
-  },
-  {
-    "id": 15,
-    "type": "rq1_rq2",
-    "lecture": 6,
-    "question": "In RQ2 unconditional (estimating performance of the whole-sample hypothesis), compare hold-out and CV with training size t < |S|.\n\nClaim A: Both methods share the same learning-curve-gap term (θ_|S| - θ_t)² in the MSE decomposition.\n\nClaim B: CV is preferred because its estimator-variance term is smaller than hold-out's.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both are true. The gap from evaluating a t-trained model instead of the full-sample model is common to both. The practical advantage of CV in this setting comes from variance reduction through averaging many splits: Var[CV] < Var[HO]."
-  },
-  {
-    "id": 16,
-    "type": "rq1_rq2",
-    "lecture": 6,
-    "question": "Consider RQ1 conditional (performance of the specific hypothesis trained on the original training split).\n\nClaim A: Using CV can introduce bias of unknown direction because the training set changes across folds.\n\nClaim B: Therefore CV is guaranteed to have lower MSE than plain hold-out for every algorithm.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true and is the main caution in this setting. Claim B is false: no universal MSE guarantee exists here, and CV may even be worse for unstable learners. For RQ1 conditional, the recommended baseline is hold-out on the original split."
-  },
-  {
-    "id": 17,
-    "type": "pair_input",
-    "lecture": 4,
-    "question": "In pair-input prediction without side information:\n\nClaim A: For ODOT (new drug, new target), the best simple baseline is the global mean affinity across known pairs.\n\nClaim B: For IDOT (known drug, new target), the row-mean baseline can capture target-specific interaction effects for that unseen target.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true: with both entities unseen, no entity-specific signal exists, so global mean is the only simple baseline. Claim B is false: row mean reflects overall drug potency, not interaction effects with a never-seen target."
-  },
-  {
-    "id": 18,
-    "type": "spatial",
-    "lecture": 3,
-    "question": "Training points: x=1 (label +1), x=4 (label −1), x=7 (label +1), x=10 (label −1). Test point: x=6. Buffer zone δ=2, excluding training points with distance < δ from test.\n\nClaim A: After buffering, the remaining training set is {x=1, x=4, x=10}.\n\nClaim B: 1-NN prediction for x=6 is −1.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Distances to x=6 are 5, 2, 1, and 4. Only x=7 is removed because 1 < 2. Remaining points are x=1, x=4, x=10. Nearest remaining point is x=4 at distance 2 with label −1, so prediction is −1."
-  },
-  {
-    "id": 19,
-    "type": "lln_hoeffding",
-    "lecture": 5,
-    "question": "Claim A: In Hoeffding's inequality, increasing the bounded interval width a makes the bound looser (less sharp) for fixed m and ε.\n\nClaim B: For bounded variables in [0,1], the probability of deviation |avg−μ|>ε decays exponentially with sample size m.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both statements are true. The exponent is −2ε²m/a², so larger a weakens concentration. With a fixed finite bound like [0,1], concentration improves exponentially in m."
-  },
-  {
-    "id": 20,
-    "type": "nested_cv",
-    "lecture": 7,
-    "question": "Claim A: In nested CV, it is normal that different outer folds choose different inner-loop models/hyperparameters.\n\nClaim B: Using the same outer-fold test data to tune hyperparameters keeps the outer performance estimate unbiased.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true: outer folds evaluate the full selection process, and fold-specific choices can differ. Claim B is false: tuning on outer test data leaks information and reintroduces selection bias, invalidating the outer estimate."
-  },
-  {
-    "id": 21,
-    "type": "ots_output",
-    "lecture": 3,
-    "question": "Claim A: Under OTS-O restriction, test outputs must be absent from training outputs.\n\nClaim B: In datasets with repeated output combinations (like metal-ion concentration grids), if one output combination is in test, all rows with that same output combination must be excluded from training.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true and directly follow OTS-O. If repeated rows share the same output value(s), allowing some of them in training while testing on the same output leaks exactly the output regime you wanted to hold out."
-  },
-  {
-    "id": 22,
-    "type": "probability_basics",
-    "lecture": 0,
-    "question": "Claim A: Two disjoint events with positive probability can be independent.\n\nClaim B: Events A and A^c are independent only in degenerate cases P(A)=0 or P(A)=1.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 77,
+    "type": "multiple_choice",
+    "lecture": 2,
+    "question": "A learning algorithm trains on t = 9 data points. Its performance is measured using classification accuracy (a degree-1 utility).\n\nGiven: degree of g_A = t + |k|  (training size + degree of inner utility)\n\nWhat is the degree of the resulting hold-out utility g_A?",
+    "options": ["1", "9", "10", "11"],
     "answer": 2,
-    "explanation": "Claim A is false: if events are disjoint and both have positive probability, P(A∩B)=0 but P(A)P(B)>0, so they are not independent. Claim B is true because A and A^c satisfy independence only when P(A)(1−P(A))=0."
+    "explanation": "The hold-out utility g_A requires t training points plus |k| test points. Its degree = t + |k| = 9 + 1 = 10. This is important because a U-statistic version of hold-out (cross-validation) must select exactly 10 data points from the full sample per term."
   },
   {
-    "id": 23,
-    "type": "probability_basics",
-    "lecture": 0,
-    "question": "Claim A: Linearity of expectation does not require independence.\n\nClaim B: The variance identity Var(X+Y)=Var(X)+Var(Y) holds without assumptions.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 78,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "For estimator θ̂ on a specific sample s: θ̂(s) = 7.5, mean μ_θ̂ = E[θ̂(S)] = 6.0, true estimand θ = 5.0.\n\nGiven:\n  Sampling deviation: d_θ̂(s) = θ̂(s) − μ_θ̂\n  Error:             e(s)    = θ̂(s) − θ\n  Bias:              B[θ̂]   = μ_θ̂ − θ\n\nWhat is the sampling deviation d_θ̂(s)?",
+    "options": ["1.5", "2.5", "−1.5", "1.0"],
+    "answer": 0,
+    "explanation": "Sampling deviation d_θ̂(s) = θ̂(s) − μ_θ̂ = 7.5 − 6.0 = 1.5. The error (θ̂(s) − θ = 2.5) and bias (μ_θ̂ − θ = 1.0) are different quantities. Error = bias + sampling deviation: 1.0 + 1.5 = 2.5 ✓."
+  },
+  {
+    "id": 79,
+    "type": "claim_chooser",
+    "lecture": 2,
+    "question": "Let θ̂₁(S), θ̂₂(S), θ̂₃(S) be three independent unbiased estimators with equal nonzero variance, all evaluated on the same sample S. Define θ̂_max = max{θ̂₁(S), θ̂₂(S), θ̂₃(S)}.\n\nWhich of the following are possible:\n1) E[θ̂_max] > θ  (optimistic bias)\n2) E[θ̂_max] = θ  (unbiased)",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
+    "answer": 0,
+    "explanation": "max{·,·,·} is convex. By Jensen's inequality: E[max{θ̂₁,θ̂₂,θ̂₃}] ≥ max{E[θ̂₁],E[θ̂₂],E[θ̂₃]} = θ (since all unbiased). With nonzero variance and the estimators differing on some samples, the inequality is strict: E[θ̂_max] > θ always. So 1) always holds and 2) is impossible."
+  },
+  {
+    "id": 80,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "Two data points: z = (x, y) and z' = (x', y') with y = 3, y' = 1. A model predicts h(x) = 0.5 and h(x') = 2.0.\n\nCompute the concordance utility k_h(z, z') = H((y − y')(h(x) − h(x'))).",
+    "options": ["0", "0.5", "1", "−1"],
+    "answer": 0,
+    "explanation": "(y − y') = 3 − 1 = 2 > 0. (h(x) − h(x')) = 0.5 − 2.0 = −1.5 < 0. Product = 2 × (−1.5) = −3 < 0. H(−3) = 0. The pair is discordant: the model assigned a higher score to the lower-output point, getting the relative ordering wrong."
+  },
+  {
+    "id": 81,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "A dataset has 4 positive examples (y = +1) and 3 negative examples (y = −1) for binary classification.\n\nHow many (positive, negative) ordered pairs does the AUC U-statistic sum over?",
+    "options": ["7", "12", "6", "24"],
     "answer": 1,
-    "explanation": "Claim A is true: E[X+Y]=E[X]+E[Y] always. Claim B is false in general because Var(X+Y)=Var(X)+Var(Y)+2Cov(X,Y); independence (or zero covariance) is needed to drop the covariance term."
+    "explanation": "AUC restricts to pairs (i, j) with y_i = +1 and y_j = −1. Number of such ordered pairs = positives × negatives = 4 × 3 = 12. For each pair, H(h(x_i) − h(x_j)) checks if the model scores the positive higher. AUC is the average over these 12 pairs."
   },
   {
-    "id": 24,
-    "type": "probability_basics",
-    "lecture": 0,
-    "question": "Claim A: If observations are identically distributed, they are automatically IID.\n\nClaim B: Even with identical marginals, dependence between observations violates the IID assumption.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 82,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "θ̂ takes the values 2, 4, and 6 each with probability 1/3. The estimand is θ = 4.\n\nGiven: Var[θ̂] = E[(θ̂ − E[θ̂])²] = Σ (value − mean)² · P(value)\n\nWhat is Var[θ̂]?",
+    "options": ["4/3", "8/3", "4", "8"],
+    "answer": 1,
+    "explanation": "E[θ̂] = (2+4+6)/3 = 4 = θ, so θ̂ is unbiased. Var[θ̂] = E[(θ̂−4)²] = (1/3)[(2−4)² + (4−4)² + (6−4)²] = (1/3)[4 + 0 + 4] = 8/3. Since unbiased, MSE = Var = 8/3."
+  },
+  {
+    "id": 83,
+    "type": "multiple_choice",
+    "lecture": 1,
+    "question": "θ̂₁ has bias B₁ = −0.2 and variance Var₁ = 0.04. θ̂₂ is unbiased with variance Var₂ = 0.09.\n\nGiven: MSE[θ̂] = Var[θ̂] + B[θ̂]²\n\nWhich estimator has smaller MSE?",
+    "options": [
+      "θ̂₁  with MSE = 0.08",
+      "θ̂₂  with MSE = 0.09",
+      "Both have equal MSE",
+      "Cannot determine without knowing θ"
+    ],
+    "answer": 0,
+    "explanation": "MSE[θ̂₁] = Var₁ + B₁² = 0.04 + (0.2)² = 0.04 + 0.04 = 0.08. MSE[θ̂₂] = 0.09 + 0² = 0.09. θ̂₁ wins (0.08 < 0.09) despite being biased. This is the bias-variance tradeoff: a small bias can be acceptable if it yields a larger variance reduction."
+  },
+  {
+    "id": 84,
+    "type": "claim_chooser",
+    "lecture": 1,
+    "question": "Let θ̂₁(S) and θ̂₂(S) be two estimators of the same estimand θ, evaluated on the same IID sample S (not necessarily independent of each other). Define θ̂_avg = (θ̂₁ + θ̂₂)/2.\n\nGiven: Var[(θ̂₁+θ̂₂)/2] = (1/4)Var[θ̂₁] + (1/2)Cov[θ̂₁,θ̂₂] + (1/4)Var[θ̂₂]\n\nWhich of the following are possible:\n1) Var[θ̂_avg] > Var[θ̂₁]  (averaging increases variance)\n2) Var[θ̂_avg] = Var[θ̂₁]  (averaging leaves variance unchanged)",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 2,
-    "explanation": "IID requires both independence and identical distribution. Identical marginals alone are not enough, so Claim A is false and Claim B is true."
+    "explanation": "Var[θ̂_avg] = (1/4)Var[θ̂₁] + (1/2)Cov[θ̂₁,θ̂₂] + (1/4)Var[θ̂₂]. For 2): if θ̂₁ = θ̂₂ (identical estimators), Var[θ̂_avg] = Var[θ̂₁] — possible. For 1): if Var[θ̂₂] is much larger than Var[θ̂₁] and they are positively correlated, the average can exceed Var[θ̂₁] (e.g., Var₁=1, Var₂=4, Cov=2 gives Var[avg]=9/4 > 1). Both are possible."
   },
+
   {
-    "id": 25,
-    "type": "probability_basics",
-    "lecture": 0,
-    "question": "Claim A: For P(B)>0, conditional probability is P(A|B)=P(A∩B)/P(B).\n\nClaim B: If A and B are independent, then P(A|B)=P(A).",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are standard probability identities. The second follows directly from independence: P(A∩B)=P(A)P(B)."
-  },
-  {
-    "id": 26,
-    "type": "probability_basics",
-    "lecture": 0,
-    "question": "Claim A: For any finite sample, the sample mean must equal the population mean.\n\nClaim B: Under IID sampling with finite mean, the sample mean is an unbiased estimator of the population mean.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 85,
+    "type": "multiple_choice",
+    "lecture": 3,
+    "question": "A model is trained to predict soil contamination at GPS coordinates. You want to estimate performance at locations at least 2 km from any training point.\n\nWhich restriction should you apply to the hold-out utility?",
+    "options": [
+      "Standard hold-out (no restriction)",
+      "OTS-I: test inputs differ from training inputs",
+      "Spatial LOO with distance threshold δ = 2 km",
+      "OTS-O: test outputs differ from training outputs"
+    ],
     "answer": 2,
-    "explanation": "Claim A is false: finite samples fluctuate around the population mean. Claim B is true: E[\\bar{X}] = μ under IID sampling with finite expectation."
+    "explanation": "Spatial LOO adds a distance requirement on top of OTS-I: the test point must be at least δ away from ALL training points. Points within 2 km of the test point are excluded from both training and test. Standard OTS-I only requires inputs to be different — in continuous input spaces every test point is technically different, so OTS-I alone does not enforce a meaningful spatial gap."
   },
   {
-    "id": 27,
-    "type": "bias_variance_mse",
-    "lecture": 1,
-    "question": "Claim A: For any estimator θ̂, MSE(θ̂)=Bias(θ̂)^2+Var(θ̂).\n\nClaim B: An unbiased estimator can still have larger MSE than a biased estimator.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 86,
+    "type": "claim_chooser",
+    "lecture": 3,
+    "question": "K-fold cross-validation (k < n) is applied to estimate a learning algorithm's performance θ_{A,t}.\n\nWhich of the following are possible:\n1) K-fold CV is unbiased for θ_{A,t}\n2) K-fold CV has strictly lower variance than leave-one-out CV",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 0,
-    "explanation": "Both claims are true. MSE decomposition is exact, and a biased estimator with much smaller variance can have lower MSE overall."
+    "explanation": "Cross-validation is an incomplete U-statistic: averaging over any valid subset of train-test permutations preserves unbiasedness (1 is possible). However, the full U-statistic (LOO-CV, when the inner utility has degree 1 and the algorithm is symmetric) achieves minimum variance among all unbiased estimators. Any incomplete version, including k-fold, has variance ≥ the full U-statistic. So 2) is impossible."
   },
   {
-    "id": 28,
-    "type": "estimators",
-    "lecture": 1,
-    "question": "Claim A: Every estimator is a statistic (a function of the sample).\n\nClaim B: Every statistic is automatically an estimator of the target estimand of interest.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true by definition. Claim B is false: many statistics are not intended to estimate the specific estimand in a given problem."
-  },
-  {
-    "id": 29,
-    "type": "u_statistic",
-    "lecture": 1,
-    "question": "Claim A: The complete U-statistic built from all conformable permutations is unbiased for its target expectation.\n\nClaim B: Any incomplete average over fewer permutations necessarily has lower variance than the complete U-statistic.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true. Claim B is false: complete U-statistics are minimum-variance unbiased estimators in this setting; using fewer terms generally increases variance."
-  },
-  {
-    "id": 30,
-    "type": "bias_variance_mse",
-    "lecture": 1,
-    "question": "Claim A: The bias of an average of estimators equals the average of their biases.\n\nClaim B: Averaging estimators always strictly decreases variance, regardless of covariance.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true by linearity. Claim B is false because strong positive covariance can prevent strict variance reduction."
-  },
-  {
-    "id": 31,
-    "type": "sampling_error",
-    "lecture": 1,
-    "question": "Claim A: Standard error is the standard deviation of an estimator's sampling distribution.\n\nClaim B: For the sample mean under IID data with finite variance, increasing sample size tends to reduce standard error.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. For sample means, SE scales like σ/√n."
-  },
-  {
-    "id": 32,
-    "type": "bias",
-    "lecture": 2,
-    "question": "Claim A: Hold-out is unbiased for θ_{A,t} when train and test are properly separated.\n\nClaim B: Resubstitution is often optimistically biased for expressive learners.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. Hold-out targets the correct estimand with separate test data, while resubstitution reuses training data and tends to overestimate performance."
-  },
-  {
-    "id": 33,
-    "type": "winners_curse",
-    "lecture": 2,
-    "question": "Claim A: Taking the maximum estimate across candidates on the same sample induces optimistic bias.\n\nClaim B: Comparing more candidates tends to increase winner's-curse inflation.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both are true. Jensen's inequality explains the inflation, and more candidates increase the chance of extreme overestimation."
-  },
-  {
-    "id": 34,
-    "type": "ordering",
-    "lecture": 2,
-    "question": "Suppose θ₁ ≠ θ₂ for two candidate hypotheses.\n\nClaim A: The selector's true performance θ_sel is strictly below θ_max.\n\nClaim B: If θ₁ = θ₂, then θ_sel equals θ_max.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. With unequal options, selection mistakes imply θ_sel < θ_max. With equal options, selecting either gives the same true performance."
-  },
-  {
-    "id": 35,
-    "type": "selection_bias",
-    "lecture": 2,
-    "question": "Claim A: Using one dataset both to choose the best model and to report its performance gives an unbiased final report.\n\nClaim B: Using a separate hold-out set for final reporting removes that particular selection-reporting bias.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 87,
+    "type": "multiple_choice",
+    "lecture": 3,
+    "question": "A learning algorithm trains on t = 6 data points. Its performance is measured by AUC, which is a degree-2 utility.\n\nGiven: degree of g_A = t + |k|  (training size + degree of inner utility)\n\nWhat is the degree of the resulting hold-out utility g_A?",
+    "options": ["6", "7", "8", "12"],
     "answer": 2,
-    "explanation": "Claim A is false due to winner's curse. Claim B is true if the reporting set is not used for selection."
+    "explanation": "Degree of hold-out utility = t + |k| = 6 + 2 = 8. The hold-out utility needs 6 training points plus 2 test points (one positive, one negative pair for AUC). This is what each term of the corresponding U-statistic selects from the full sample."
   },
   {
-    "id": 36,
-    "type": "jensen",
-    "lecture": 2,
-    "question": "Claim A: Equality in Jensen-style max inflation can occur in degenerate zero-variance cases.\n\nClaim B: Nonzero estimator variance is what makes the max bias typically strict in practice.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. If estimates are deterministic constants, no inflation appears; with randomness, the max is typically strictly inflated."
-  },
-  {
-    "id": 37,
-    "type": "restrictions",
+    "id": 88,
+    "type": "multiple_choice",
     "lecture": 3,
-    "question": "Claim A: OTS-I requires test inputs to be absent from training inputs.\n\nClaim B: OTS-O requires test outputs to be absent from training outputs.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both are exactly the definitions of the two restriction families."
+    "question": "In spatial LOO-CV with distance threshold δ: for each chosen test point, what happens to data points within distance δ of the test point (excluding the test point itself)?",
+    "options": [
+      "Used as training data",
+      "Used as additional test data in the same fold",
+      "Excluded from both training and test (ignored entirely)",
+      "Used to compute the distance restriction condition only"
+    ],
+    "answer": 2,
+    "explanation": "Points within the buffer zone around the test point are neither train nor test — they are completely discarded for that fold. They cannot be training points (too close to the test point, violating the OTS-I spirit) and cannot be additional test points (they are too close to training points in other folds). Ignoring them is mandatory."
   },
   {
-    "id": 38,
-    "type": "spatial",
+    "id": 89,
+    "type": "multiple_choice",
     "lecture": 3,
-    "question": "Claim A: In spatial leave-one-out with buffer δ, points inside the buffer zone around the test point are excluded from training.\n\nClaim B: Performing feature standardization on the full dataset before cross-validation can leak information.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. Spatial restriction enforces distance, and preprocessing outside folds can leak test-set information."
-  },
-  {
-    "id": 39,
-    "type": "estimands",
-    "lecture": 3,
-    "question": "Claim A: Changing train/test restrictions changes the estimand being targeted.\n\nClaim B: Restrictions only affect estimator variance, never the estimand itself.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "Before cross-validation, a researcher standardizes (zero-mean, unit-variance) all features using statistics computed from the entire dataset (train + test combined).\n\nWhat is the problem with this approach?",
+    "options": [
+      "Standardization always increases variance, making CV unreliable",
+      "The test fold's mean and std influence the training fold's standardization — data leakage",
+      "Standardization should only be applied after cross-validation is complete",
+      "There is no problem; using global statistics is the correct approach"
+    ],
     "answer": 1,
-    "explanation": "Claim A is true. Claim B is false: restrictions define different conditional expectations, i.e., different research questions."
+    "explanation": "Using global statistics computed over the entire dataset causes data leakage: the test fold's data influenced the mean and standard deviation used to transform the training fold. The correct approach is to compute mean and std using only the training fold inside each CV round, then apply those statistics to the test fold — simulating realistic deployment where test data is unseen."
   },
   {
-    "id": 40,
-    "type": "cross_validation",
-    "lecture": 3,
-    "question": "Claim A: Cross-validation can be viewed as an incomplete U-statistic over valid train/test permutations.\n\nClaim B: It always has lower variance than the corresponding complete U-statistic.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true. Claim B is false: averaging over fewer conformable terms typically increases variance."
-  },
-  {
-    "id": 41,
-    "type": "ots_output",
-    "lecture": 3,
-    "question": "Claim A: OTS-I can still allow repeated outputs between train and test.\n\nClaim B: OTS-O is the natural restriction when the scientific question is performance on unseen output regimes.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. OTS-I constrains inputs, not outputs; OTS-O directly constrains output overlap."
-  },
-  {
-    "id": 42,
-    "type": "pair_input",
+    "id": 90,
+    "type": "multiple_choice",
     "lecture": 4,
-    "question": "Claim A: IDIT corresponds to interpolation where both drug and target were seen in training.\n\nClaim B: ODOT is generally the hardest pair-input scenario without side information.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "In drug-target interaction prediction, rank these four scenarios from easiest (best model performance) to hardest:\nA) Test pair (d, t): d seen in training, t seen in training, but pair (d,t) not seen — IDIT\nB) d seen in training, t entirely new — IDOT\nC) d entirely new, t seen in training — ODIT\nD) Both d and t entirely new — ODOT\n\nWhich ordering is correct?",
+    "options": [
+      "A < B = C < D  (IDIT easiest, IDOT=ODIT, ODOT hardest)",
+      "A < B < C < D",
+      "D < C < B < A  (ODOT easiest)",
+      "A = B = C < D"
+    ],
     "answer": 0,
-    "explanation": "Both claims are true. IDIT is easiest and ODOT is hardest due to double extrapolation."
+    "explanation": "IDIT (interpolation) is easiest: the model has seen information about both drug and target. IDOT and ODIT are symmetric single-component extrapolation — equally hard. ODOT (double extrapolation) is hardest: no information about either component, and interaction effects between the new drug and new target cannot be captured at all."
   },
   {
-    "id": 43,
-    "type": "pair_input",
+    "id": 91,
+    "type": "multiple_choice",
     "lecture": 4,
-    "question": "Without side information:\n\nClaim A: A simple IDOT baseline is the row mean (drug-wise average affinity).\n\nClaim B: A simple ODIT baseline is also the row mean.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true. Claim B is false: ODIT uses column-mean style baselines (target-wise), symmetric to IDOT."
+    "question": "Without any side information (no drug or target features), what is the best simple prediction strategy for an ODOT test case — where both the drug and the target are entirely new?",
+    "options": [
+      "Row mean: average affinity of the test drug across all known targets",
+      "Column mean: average affinity of the test target across all known drugs",
+      "Global mean: average affinity across all known drug-target pairs",
+      "Zero: no prediction is possible"
+    ],
+    "answer": 2,
+    "explanation": "In ODOT, neither the drug nor the target appears in training data, so there is no drug-specific or target-specific information available. The only sensible prediction is the global mean across all known pairs. Row mean requires the drug to be known (IDIT/IDOT), and column mean requires the target to be known (IDIT/ODIT)."
   },
   {
-    "id": 44,
-    "type": "pair_input",
+    "id": 92,
+    "type": "multiple_choice",
     "lecture": 4,
-    "question": "Claim A: In ODOT without side information, global mean is the strongest simple baseline.\n\nClaim B: With informative features for both entities, ODOT can model interaction differences between new drugs and new targets.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. Side information makes double extrapolation more tractable."
+    "question": "To estimate IDOT performance (drug seen in training, target entirely new), how must you construct each CV fold?",
+    "options": [
+      "Remove all pairs involving the test drug from training",
+      "Remove all pairs involving the test target from training",
+      "Remove all pairs where both the test drug and test target appear",
+      "No special removal needed — use all remaining pairs as training"
+    ],
+    "answer": 1,
+    "explanation": "For IDOT, the test target must be completely absent from training. This means removing every pair (d, t_test) from the training fold — not just the specific test pair. If any pair with the same target stays in training, the model gains information about that target, violating the IDOT condition and making the task easier than intended."
   },
   {
-    "id": 45,
-    "type": "pair_input",
+    "id": 93,
+    "type": "claim_chooser",
     "lecture": 4,
-    "question": "Claim A: In an IDOT split, all examples involving a test target must be absent from training.\n\nClaim B: Keeping some interactions of a test target in training is still valid IDOT as long as the exact test pair is unseen.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "Drug features φ(d) and target features φ(t) (side information) are available. Which of the following are possible:\n1) Without side information, ODOT performance can exceed the global mean baseline\n2) With side information, ODOT performance can exceed the global mean baseline",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 1,
-    "explanation": "Claim A is true by definition of off-training-set targets. Claim B is false because that would leak target identity into training and violate IDOT."
+    "explanation": "Without side information, the model cannot differentiate between two new drugs or two new targets — every new drug looks identical, so the global mean is the only prediction. Exceeding it is impossible (1 is not possible). With feature representations φ(d) and φ(t), the model can distinguish new entities by their features and capture interaction patterns, so ODOT performance can meaningfully exceed global mean (2 is possible)."
   },
   {
-    "id": 46,
-    "type": "pair_input",
-    "lecture": 4,
-    "question": "Claim A: IDIT, IDOT, ODIT, and ODOT correspond to four different estimands.\n\nClaim B: Averaging those four scenario scores into one number is always the recommended evaluation summary.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true. Claim B is false because each scenario answers a different research question and often should be reported separately."
-  },
-  {
-    "id": 47,
-    "type": "lln_hoeffding",
+    "id": 94,
+    "type": "multiple_choice",
     "lecture": 5,
-    "question": "Claim A: LLN requires a finite mean for the quantity being averaged.\n\nClaim B: For Cauchy-distributed data, the sample mean has the usual LLN guarantee.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true. Claim B is false: Cauchy has undefined mean, so classical LLN behavior for sample means fails."
+    "question": "Binary classifier accuracy is measured on m = 100 IID test points. Accuracy is bounded in [0, 1] (so a = 1).\n\nGiven Hoeffding's inequality:\n  P[|C_avg − μ_C| > ε] ≤ 2e^(−2ε²m / a²)\n\nWhich expression correctly upper-bounds P[|accuracy − true_accuracy| > 0.1]?",
+    "options": [
+      "2e^{−2}  ≈ 0.27",
+      "2e^{−4}  ≈ 0.037",
+      "2e^{−0.5} ≈ 1.21",
+      "e^{−2}   ≈ 0.14"
+    ],
+    "answer": 0,
+    "explanation": "Hoeffding: P[|C_avg − μ| > ε] ≤ 2e^(−2ε²m/a²) = 2e^(−2·(0.1)²·100/1²) = 2e^(−2·0.01·100) = 2e^(−2) ≈ 0.27. The formula penalizes exponentially in m (more data → tighter) and in ε² (stricter tolerance → looser bound)."
   },
   {
-    "id": 48,
-    "type": "lln_hoeffding",
+    "id": 95,
+    "type": "claim_chooser",
     "lecture": 5,
-    "question": "Claim A: Hoeffding's inequality needs bounded observations in a finite interval.\n\nClaim B: Squared regression error always satisfies that boundedness assumption without extra constraints.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 1,
-    "explanation": "Claim A is true. Claim B is false in general because squared error is unbounded."
+    "question": "Which of the following are possible:\n1) The Law of Large Numbers holds for IID samples from a Cauchy-Lorentz distribution (undefined mean)\n2) The sample average of IID draws from a finite-mean distribution converges to a value different from the true mean",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
+    "answer": 3,
+    "explanation": "LLN requires finite mean: Cauchy-Lorentz has an undefined mean, so LLN fails — 1) is impossible. When LLN does hold (finite mean, IID), the sample average converges in probability to the TRUE mean, not any other value — 2) is impossible. Both claims are impossible."
   },
   {
-    "id": 49,
-    "type": "variance",
+    "id": 96,
+    "type": "claim_chooser",
     "lecture": 5,
-    "question": "Claim A: For IID observations with finite variance, Var(\\bar{X}) = Var(X)/m.\n\nClaim B: The same identity holds unchanged under arbitrary dependence.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "Let θ̂_n be an estimator that evaluates accuracy only on the FIRST data point, ignoring all n−1 remaining points. As n → ∞:\n\nWhich of the following are possible:\n1) θ̂_n is consistent (converges in probability to θ)\n2) θ̂_n is unbiased in the limit",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 1,
-    "explanation": "Claim A is true in the IID case. Claim B is false because covariance terms appear under dependence."
+    "explanation": "Consistency requires both asymptotic unbiasedness AND variance shrinking to zero. θ̂_n always equals H(y₁·h(x₁)) regardless of n, so its variance never shrinks — not consistent (1 impossible). Unbiased in the limit only requires E[θ̂_n] → θ: since E[θ̂_n] = θ already for every n (an elementary estimator is unbiased), the limit condition holds trivially (2 possible)."
   },
   {
-    "id": 50,
-    "type": "heavy_tails",
+    "id": 97,
+    "type": "claim_chooser",
     "lecture": 5,
-    "question": "Claim A: Heavy-tailed distributions can make finite-sample averages unstable due to rare extreme values.\n\nClaim B: Collecting more data always guarantees stable estimates, even when the mean is infinite.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "Which of the following are possible for Hoeffding's inequality:\n1) Applying it to bound the deviation of sample MSE (squared regression error) from true MSE\n2) Applying it to bound the deviation of sample AUC from true AUC",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 1,
-    "explanation": "Claim A is true. Claim B is false when mean conditions fail; rare extremes can keep dominating averages."
+    "explanation": "Hoeffding requires observations to be bounded in an interval of finite length a. AUC ∈ [0, 1] so a = 1 — Hoeffding applies and gives exponentially fast convergence (2 possible). Squared regression error is unbounded (a single extreme prediction can be arbitrarily large), so a = ∞ and Hoeffding gives P[...] ≤ 2e^0 = 2, a trivially useless bound (1 not possible)."
   },
   {
-    "id": 51,
-    "type": "consistency",
-    "lecture": 5,
-    "question": "Claim A: LLN says P(|\\bar{X}-μ|>ε)→0 as sample size grows, for every ε>0 under its assumptions.\n\nClaim B: LLN by itself implies an exponential convergence rate in sample size.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "id": 98,
+    "type": "multiple_choice",
+    "lecture": 6,
+    "question": "You have a fixed training set S_train and trained hypothesis h = A(S_train). You want to estimate h's expected performance on future data (RQ1, conditional perspective).\n\nWhat does the lecture recommend?",
+    "options": [
+      "K-fold cross-validation on the full dataset",
+      "Leave-one-out cross-validation",
+      "Hold-out: evaluate h on a separate test set S_test not used during training",
+      "Resubstitution: evaluate h on S_train"
+    ],
+    "answer": 2,
+    "explanation": "RQ1 conditional: you have a specific training set and want to know how that hypothesis performs. CV shuffles training data across folds, so it evaluates hypotheses trained on different (permuted) data — introducing bias for this specific h. Resubstitution is always optimistically biased. Only plain hold-out with the original split evaluates h on genuinely new data without bias."
+  },
+  {
+    "id": 99,
+    "type": "multiple_choice",
+    "lecture": 6,
+    "question": "Algorithm A is trained on all n available data points, producing hypothesis h_s = A(s). You want to estimate h_s's expected performance on new data (RQ2, unconditional perspective).\n\nWhich estimator does the lecture recommend?",
+    "options": [
+      "Hold-out with a fixed 80/20 split",
+      "Cross-validation (averages over multiple train-test splits)",
+      "Resubstitution on the full dataset",
+      "Train on half, test on half, never repeat"
+    ],
     "answer": 1,
-    "explanation": "Claim A is true. Claim B is false: exponential rates need stronger concentration results (e.g., Hoeffding), not LLN alone."
+    "explanation": "RQ2 unconditional: you want to estimate performance of the full-data hypothesis. The mean squared error decomposes as: (learning curve gap)² + variance terms. Both HO and CV have the same learning curve gap. Only the variance term differs: Var[CV] < Var[HO] because CV averages over more splits. So CV wins unambiguously here. (RQ2 conditional is degenerate — variance = 0.)"
   },
   {
-    "id": 52,
-    "type": "consistency",
+    "id": 100,
+    "type": "claim_chooser",
     "lecture": 6,
-    "question": "Claim A: Hold-out with fixed training size t is generally not consistent for θ_{A,t}.\n\nClaim B: CV can be consistent for θ_{A,t} when the number of averaged splits increases with sample size.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true and match the lecture's main consistency result."
-  },
-  {
-    "id": 53,
-    "type": "rq1_rq2",
-    "lecture": 6,
-    "question": "For RQ1 conditional (fixed original training cohort):\n\nClaim A: Hold-out on the original split is the recommended estimator.\n\nClaim B: CV may introduce bias because each fold trains on changed data.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both are true. The target is the specific trained hypothesis, so changing training sets alters the object being estimated."
-  },
-  {
-    "id": 54,
-    "type": "rq1_rq2",
-    "lecture": 6,
-    "question": "For RQ2 conditional (conditioning on the whole realized sample):\n\nClaim A: Estimator variance is zero after conditioning on S=s.\n\nClaim B: This conditional view is ideal for statistically comparing HO and CV by variance.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "θ_{A,t} is the expected performance of algorithm A trained on exactly t points. The hold-out estimator always uses the first t points as training and the rest as test. As total sample size n → ∞:\n\nWhich of the following are possible:\n1) The hold-out estimator is consistent for θ_{A,t}\n2) The hold-out estimator's test-set variance shrinks to zero",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 1,
-    "explanation": "Claim A is true: once S is fixed, estimator values are constants. Claim B is false because that degeneracy removes meaningful variance-based comparison."
+    "explanation": "Consistency requires the estimate to converge to θ_{A,t}. Hold-out always trains on the same first t points — it never averages over training-set variability. The variance from training-data randomness is never reduced, so the estimator does not converge to θ_{A,t} — not consistent (1 impossible). Test variance does shrink as n−t → ∞ (more test points), so 2) is possible."
   },
   {
-    "id": 55,
-    "type": "rq1_rq2",
+    "id": 101,
+    "type": "multiple_choice",
     "lecture": 6,
-    "question": "In RQ2 unconditional with t<|S|:\n\nClaim A: HO and CV share the same learning-curve-gap term (θ_|S|−θ_t)^2.\n\nClaim B: CV is favored because its estimator-variance term is typically smaller.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. Variance reduction from averaging splits is the main CV advantage in this setting."
+    "question": "A learning algorithm's accuracy saturates at 0.82 regardless of how much training data is added. What is the most likely explanation?",
+    "options": [
+      "A bug — performance should always improve with more training data",
+      "The model is underfitting due to insufficient capacity",
+      "Irreducible noise: some inputs in the distribution have non-deterministic labels",
+      "Train and test distributions are mismatched (distribution shift)"
+    ],
+    "answer": 2,
+    "explanation": "Learning curve saturation reflects irreducible noise in the data distribution. If some inputs can produce multiple labels (e.g., a feature vector that appears in both positive and negative examples), no algorithm can exceed a certain accuracy ceiling regardless of training set size. This is a property of the distribution, not a flaw in the algorithm. The professor calls this the saturation level."
   },
   {
-    "id": 56,
-    "type": "learning_curve",
-    "lecture": 6,
-    "question": "Claim A: Monotonic improvement with more data is a practical rule of thumb, not a universal theorem.\n\nClaim B: Double descent and no-free-lunch results are named exceptions to naive monotonicity beliefs.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true and summarize the lecture's caution around learning-curve intuition."
-  },
-  {
-    "id": 57,
-    "type": "nested_cv",
+    "id": 102,
+    "type": "multiple_choice",
     "lecture": 7,
-    "question": "Claim A: If the same data is used for model selection and final reporting, optimistic bias appears.\n\nClaim B: Nested resampling addresses this by separating inner selection from outer evaluation.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both are true. Nested structure prevents selection leakage into final performance reporting."
-  },
-  {
-    "id": 58,
-    "type": "nested_cv",
-    "lecture": 7,
-    "question": "Claim A: In nested CV, different outer folds may legitimately choose different inner-loop best models.\n\nClaim B: That behavior implies the nested CV estimate is invalid.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "Algorithms A₁ and A₂ have true performances θ₁ ≠ θ₂ (with θ₁ > θ₂). A selector algorithm picks the one with higher estimated performance on training data S, yielding θ_sel. Define θ̂_max(S) = max{θ̂₁(S), θ̂₂(S)} where both are evaluated on the SAME sample S.\n\nWhich ordering always holds?",
+    "options": [
+      "θ₂ = θ_sel = θ₁ < E[θ̂_max(S)]",
+      "θ₂ < θ_sel < θ₁ < E[θ̂_max(S)]",
+      "θ₂ < θ₁ < θ_sel < E[θ̂_max(S)]",
+      "θ₂ < θ_sel = θ₁ < E[θ̂_max(S)]"
+    ],
     "answer": 1,
-    "explanation": "Claim A is true and expected. Claim B is false: outer CV estimates the performance of the full selection procedure, not one fixed chosen model."
+    "explanation": "θ_sel lies strictly between θ₂ and θ₁: the selector sometimes picks the worse algorithm when noise makes it look better, so its true performance is below θ₁ but above θ₂. E[θ̂_max] > θ₁ = θ_max by Jensen's inequality (max is convex, estimators have nonzero variance). Full chain: θ₂ < θ_sel < θ₁ < E[θ̂_max(S)]."
   },
   {
-    "id": 59,
-    "type": "nested_cv",
+    "id": 103,
+    "type": "claim_chooser",
     "lecture": 7,
-    "question": "Claim A: Outer-fold test data must remain untouched by hyperparameter tuning decisions.\n\nClaim B: Reusing outer test data for tuning keeps the outer estimate unbiased.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
+    "question": "θ̂₁(S) and θ̂₂(S) are hold-out estimators for A₁ and A₂ evaluated on the SAME sample S, with nonzero variance. Both algorithms are truly equally good: θ₁ = θ₂ = θ. Define θ̂_max = max{θ̂₁(S), θ̂₂(S)}.\n\nWhich of the following are possible:\n1) E[θ̂_max] = θ  (θ̂_max is unbiased)\n2) E[θ̂_max] < θ  (θ̂_max is pessimistically biased)",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
+    "answer": 3,
+    "explanation": "max{·,·} is convex. By Jensen: E[max{θ̂₁,θ̂₂}] ≥ max{E[θ̂₁],E[θ̂₂]} = max{θ,θ} = θ. With nonzero variance and estimators differing on at least some samples, the inequality is strict: E[θ̂_max] > θ always. So the winner's curse persists even when both algorithms are equally good. Neither equality (1) nor pessimistic bias (2) is possible."
+  },
+  {
+    "id": 104,
+    "type": "claim_chooser",
+    "lecture": 7,
+    "question": "A₁ and A₂ have θ₁ ≠ θ₂. A meta-selector trains both on S_train and evaluates both on a SEPARATE hold-out set S_test, then picks the better-performing one. Let θ_sel be the meta-selector's true expected performance. Let θ̂_max^HO be the hold-out estimate of the selected algorithm's score.\n\nWhich of the following are possible:\n1) E[θ̂_max^HO] = θ_max  (estimates the better algorithm's true performance)\n2) E[θ̂_max^HO] = θ_sel  (estimates the selector's true performance)",
+    "options": ["Only 1)", "Only 2)", "Both 1) and 2)", "Neither 1) nor 2)"],
     "answer": 1,
-    "explanation": "Claim A is true. Claim B is false because this introduces leakage and reintroduces selection bias."
+    "explanation": "Evaluating on S_test (not used for selection) removes the optimistic bias in the score: E[θ̂_max^HO] = θ_sel — the hold-out estimate accurately reflects the selector's true expected performance (2 possible). However, θ_sel < θ_max because the selector sometimes picks the worse algorithm. Hold-out fixes the reported score, but the selector still isn't always right — so 1) (equaling θ_max) is impossible."
   },
   {
-    "id": 60,
-    "type": "ordering",
+    "id": 105,
+    "type": "multiple_choice",
     "lecture": 7,
-    "question": "Claim A: When θ₁≠θ₂, the typical ordering is θ_min < θ_sel < θ_max < E[θ̂_max].\n\nClaim B: When θ₁=θ₂, θ_sel=θ_max still holds while E[θ̂_max] remains larger.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true and are the central winner's-curse ordering results for distinct and equal-performance cases."
-  },
-  {
-    "id": 61,
-    "type": "winners_curse",
-    "lecture": 7,
-    "question": "Claim A: Increasing the number of candidate models generally increases winner's-curse inflation if all else is equal.\n\nClaim B: If estimator variance were exactly zero, that max-based inflation would vanish.",
-    "options": ["Both A and B", "Only A", "Only B", "Neither A nor B"],
-    "answer": 0,
-    "explanation": "Both claims are true. More candidates raise the chance of extreme lucky scores, while deterministic estimates remove max-induced inflation."
+    "question": "In nested cross-validation, what is the role of the OUTER CV loop?",
+    "options": [
+      "Select the best hyperparameter or algorithm from candidates",
+      "Estimate the true expected performance of the whole model-selection pipeline (the meta-selector)",
+      "Compute training accuracy to detect overfitting",
+      "Replace the need for a separate validation set entirely"
+    ],
+    "answer": 1,
+    "explanation": "The outer CV loop estimates the performance of the meta-selector as a whole — including all the variability from the selection step. Each outer fold uses the inner CV to select a model, then tests on data the inner CV never touched. Different outer folds may select different algorithms; that is expected. The outer loop measures the quality of the entire selection process, not any single inner model."
   }
 ]
